@@ -94,10 +94,19 @@ async function generateAI() {
       throw new Error(data.error?.message || "API gagal.");
     }
 
-    const answer = data.outputs
-      ?.filter(item => item.type === "text")
-      .map(item => item.text)
-      .join("\n");
+     const answer = (data.steps || [])
+  .filter(step => step.type === "model_output")
+  .flatMap(step => step.content || [])
+  .filter(item => item.type === "text")
+  .map(item => item.text)
+  .join("\n");
+
+if (!answer) {
+  throw new Error("Jawaban kosong. Periksa respons API.");
+}
+
+result.textContent = answer;
+  
 
     result.textContent = answer || "Jawaban AI belum tersedia.";
 
