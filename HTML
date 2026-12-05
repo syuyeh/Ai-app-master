@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d1b">
+<title>Kalkulator AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d1b;color:white;
+ font-family:Arial,sans-serif;padding:18px;
+}
+.app{max-width:440px;margin:auto}
+h1{text-align:center;color:#39a9ff}
+.sub{text-align:center;color:#8da9c8;margin-bottom:20px}
+.screen{
+ background:#111d33;border:1px solid #25466f;
+ border-radius:18px;padding:20px;margin-bottom:15px;
+}
+#display{
+ width:100%;background:transparent;border:0;
+ color:#fff;text-align:right;font-size:36px;
+ outline:none;
+}
+#history{color:#7e9cbb;text-align:right;min-height:20px}
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:9px;
+}
+button{
+ border:0;border-radius:13px;padding:18px 5px;
+ font-size:19px;font-weight:bold;
+ background:#172944;color:white;
+ cursor:pointer;
+}
+button:active{transform:scale(.95)}
+.op{background:#145a9a}
+.special{background:#263b58;color:#54baff}
+.equal{background:#078ee8}
+.clear{background:#a52c50}
+.panel{
+ background:#111d33;padding:16px;border-radius:16px;
+ margin-top:18px;border:1px solid #25466f;
+}
+.panel h3{color:#42aaff;margin-top:0}
+textarea{
+ width:100%;background:#091426;color:white;
+ border:1px solid #31547a;border-radius:10px;
+ padding:12px;resize:vertical;font-size:15px;
+}
+.action{
+ width:100%;background:#087fc9;margin-top:10px;
+}
+#answer{white-space:pre-wrap;color:#b8d9ff;line-height:1.6}
+.small{font-size:12px;color:#819bb8;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>✦ KALKULATOR AI</h1>
+<div class="sub">SMART SCIENTIFIC CALCULATOR</div>
+
+<div class="screen">
+<div id="history"></div>
+<input id="display" value="0" readonly>
+</div>
+
+<div class="grid">
+<button class="clear" onclick="clearAll()">AC</button>
+<button class="special" onclick="del()">DEL</button>
+<button class="special" onclick="add('%')">%</button>
+<button class="op" onclick="add('/')">÷</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="op" onclick="add('*')">×</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="op" onclick="add('-')">−</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="op" onclick="add('+')">+</button>
+
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button class="special" onclick="add('(')">(</button>
+<button class="special" onclick="add(')')">)</button>
+
+<button class="special" onclick="func('sin')">sin</button>
+<button class="special" onclick="func('cos')">cos</button>
+<button class="special" onclick="func('tan')">tan</button>
+<button class="special" onclick="func('sqrt')">√</button>
+
+<button class="special" onclick="func('log')">log</button>
+<button class="special" onclick="func('ln')">ln</button>
+<button class="special" onclick="func('square')">x²</button>
+<button class="special" onclick="add('Math.PI')">π</button>
+
+<button class="special" onclick="add('Math.E')">e</button>
+<button class="special" onclick="func('abs')">|x|</button>
+<button class="special" onclick="func('factorial')">n!</button>
+<button class="equal" onclick="calculate()">=</button>
+</div>
+
+<div class="panel">
+<h3>✦ AI MATEMATIKA</h3>
+<p class="small">Minta bantuan untuk memahami perhitungan.</p>
+<textarea id="question" rows="3"
+placeholder="Contoh: Jelaskan cara menghitung 25 x 48"></textarea>
+<button class="action" onclick="askAI()">Tanya AI</button>
+<p id="answer"></p>
+</div>
+
+<div class="panel">
+<h3>◷ Riwayat Perhitungan</h3>
+<div id="logs">Belum ada riwayat.</div>
+</div>
+
+<p class="small">KALKULATOR AI • Versi 1.0</p>
+</div>
+
+<script>
+const display=document.getElementById('display');
+const historyBox=document.getElementById('history');
+let logs=[];
+
+function add(v){
+ if(display.value==='0' || display.value==='Error')
+ display.value=v;
+ else display.value+=v;
+}
+function clearAll(){
+ display.value='0';
+ historyBox.textContent='';
+}
+function del(){
+ display.value=display.value.slice(0,-1)||'0';
+}
+function calculate(){
+ try{
+  let exp=display.value;
+  if(!/^[0-9+\-*/().%MathPIE]+$/.test(exp))
+   throw Error();
+  let result=Function('"use strict";return ('+exp+')')();
+  if(!Number.isFinite(result))throw Error();
+  result=Number(result.toPrecision(12));
+  historyBox.textContent=exp+' =';
+  display.value=String(result);
+  logs.unshift(exp+' = '+result);
+  document.getElementById('logs').innerHTML=
+   logs.slice(0,20).map(x=>'<div style="padding:7px;border-bottom:1px solid #25466f">'+x+'</div>').join('');
+ }catch(e){display.value='Error'}
+}
+function func(f){
+ let x=Number(display.value);
+ let r;
+ switch(f){
+ case 'sin':r=Math.sin(x*Math.PI/180);break;
+ case 'cos':r=Math.cos(x*Math.PI/180);break;
+ case 'tan':r=Math.tan(x*Math.PI/180);break;
+ case 'sqrt':r=Math.sqrt(x);break;
+ case 'log':r=Math.log10(x);break;
+ case 'ln':r=Math.log(x);break;
+ case 'square':r=x*x;break;
+ case 'abs':r=Math.abs(x);break;
+ case 'factorial':
+  if(x<0||!Number.isInteger(x)||x>170){display.value='Error';return}
+  r=1;for(let i=2;i<=x;i++)r*=i;
+  break;
+ }
+ display.value=Number.isFinite(r)?String(Number(r.toPrecision(12))):'Error';
+}
+async function askAI(){
+ const q=document.getElementById('question').value.trim();
+ const a=document.getElementById('answer');
+ if(!q){a.textContent='Silakan tulis pertanyaan terlebih dahulu.';return}
+ a.textContent='Fitur AI belum dihubungkan. Kita akan mengaktifkan Gemini pada tahap berikutnya.';
+}
+</script>
+</body>
+</html>
