@@ -7,40 +7,52 @@
 <title>AI App Master</title>
 <style>
 body {
-  margin:0; padding:20px;
-  background:#101827; color:white;
+  margin:0;
+  padding:20px;
+  background:#101827;
+  color:white;
   font-family:Arial,sans-serif;
 }
 .container {max-width:600px;margin:auto}
 h1 {color:#42d9ff;text-align:center}
 input,textarea {
-  width:100%;box-sizing:border-box;
-  padding:14px;margin:10px 0;
-  border-radius:10px;border:1px solid #52617b;
-  background:#1c2940;color:white;
+  width:100%;
+  box-sizing:border-box;
+  padding:14px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #52617b;
+  background:#1c2940;
+  color:white;
 }
 button {
-  width:100%;padding:14px;
-  background:#087cf0;color:white;
-  border:0;border-radius:10px;font-size:17px;
+  width:100%;
+  padding:14px;
+  background:#087cf0;
+  color:white;
+  border:0;
+  border-radius:10px;
+  font-size:17px;
 }
 #result {
   white-space:pre-wrap;
-  background:#1c2940;padding:15px;
-  border-radius:10px;margin-top:15px;
+  background:#1c2940;
+  padding:15px;
+  border-radius:10px;
+  margin-top:15px;
 }
 </style>
 </head>
 <body>
 <div class="container">
 <h1>🤖 AI APP MASTER</h1>
-<p>Buat ide, aplikasi, dan kode dengan Gemini AI.</p>
+<p>Buat aplikasi dan kode dengan Gemini AI.</p>
 
 <input id="apiKey" type="password"
 placeholder="Masukkan Gemini API Key">
 
 <textarea id="prompt" rows="5"
-placeholder="Apa yang ingin kamu buat?"></textarea>
+placeholder="Tuliskan aplikasi yang ingin dibuat..."></textarea>
 
 <button onclick="generateAI()">BUAT DENGAN AI</button>
 
