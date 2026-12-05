@@ -3,59 +3,44 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI App Master</title>
 <style>
 body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #101827;
-  color: white;
+  margin:0; padding:20px;
+  background:#101827; color:white;
+  font-family:Arial,sans-serif;
 }
-.container {
-  max-width: 600px;
-  margin: auto;
-}
-h1 { color: #42d9ff; text-align: center; }
-textarea, input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 14px;
-  margin: 10px 0;
-  border-radius: 10px;
-  border: 1px solid #52617b;
-  background: #1c2940;
-  color: white;
+.container {max-width:600px;margin:auto}
+h1 {color:#42d9ff;text-align:center}
+input,textarea {
+  width:100%;box-sizing:border-box;
+  padding:14px;margin:10px 0;
+  border-radius:10px;border:1px solid #52617b;
+  background:#1c2940;color:white;
 }
 button {
-  width: 100%;
-  padding: 14px;
-  background: #087cf0;
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  font-size: 17px;
+  width:100%;padding:14px;
+  background:#087cf0;color:white;
+  border:0;border-radius:10px;font-size:17px;
 }
 #result {
-  white-space: pre-wrap;
-  background: #1c2940;
-  padding: 15px;
-  border-radius: 10px;
-  margin-top: 15px;
+  white-space:pre-wrap;
+  background:#1c2940;padding:15px;
+  border-radius:10px;margin-top:15px;
 }
 </style>
 </head>
 <body>
 <div class="container">
 <h1>🤖 AI APP MASTER</h1>
-<p>Buat ide, aplikasi, dan kode dengan bantuan Gemini AI.</p>
+<p>Buat ide, aplikasi, dan kode dengan Gemini AI.</p>
 
 <input id="apiKey" type="password"
 placeholder="Masukkan Gemini API Key">
 
 <textarea id="prompt" rows="5"
-placeholder="Tuliskan aplikasi atau kode yang ingin dibuat..."></textarea>
+placeholder="Apa yang ingin kamu buat?"></textarea>
 
 <button onclick="generateAI()">BUAT DENGAN AI</button>
 
@@ -69,15 +54,15 @@ async function generateAI() {
   const result = document.getElementById("result");
 
   if (!key || !prompt) {
-    result.textContent = "Masukkan API Key dan perintah terlebih dahulu.";
+    result.textContent = "Masukkan API Key dan perintah dahulu.";
     return;
   }
 
-  result.textContent = "AI sedang bekerja...";
+  result.textContent = "Gemini sedang bekerja...";
 
   try {
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
         method: "POST",
         headers: {
@@ -85,9 +70,8 @@ async function generateAI() {
           "x-goog-api-key": key
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{ text: prompt }]
-          }]
+          model: "gemini-3.5-flash-lite",
+          input: prompt
         })
       }
     );
@@ -95,12 +79,15 @@ async function generateAI() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "Terjadi kesalahan.");
+      throw new Error(data.error?.message || "API gagal.");
     }
 
-    result.textContent =
-      data.candidates?.[0]?.content?.parts?.[0]?.text
-      || "Tidak ada hasil dari AI.";
+    const answer = data.outputs
+      ?.filter(item => item.type === "text")
+      .map(item => item.text)
+      .join("\n");
+
+    result.textContent = answer || "Jawaban AI belum tersedia.";
 
   } catch (error) {
     result.textContent = "Gagal: " + error.message;
